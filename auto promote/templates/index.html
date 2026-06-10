@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Auto-Marketer — Transform any URL into a full marketing campaign with AI. Generate captions, analyze brand tone, and create marketing visuals automatically.">
+    <title>Auto-Marketer — AI Marketing Campaign Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="particles"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Auto-Marketer</span>
+            </div>
+            <div class="header-badge">AI Pipeline</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Hero Section -->
+        <section class="hero" id="hero-section">
+            <h1 class="hero-title">
+                Transform any URL into a
+                <span class="gradient-text">marketing campaign</span>
+            </h1>
+            <p class="hero-subtitle">
+                Paste a link. Our AI pipeline scrapes the content, crafts a punchy caption,
+                analyzes the brand tone, and generates a matching marketing visual — all in seconds.
+            </p>
+
+            <!-- URL Input Card -->
+            <div class="input-card">
+                <div class="input-wrapper">
+                    <div class="input-icon">🔗</div>
+                    <input
+                        type="url"
+                        id="url-input"
+                        class="url-input"
+                        placeholder="Paste any URL — e.g. https://stripe.com"
+                        autocomplete="off"
+                        spellcheck="false"
+                    >
+                    <button id="generate-btn" class="generate-btn" onclick="startPipeline()">
+                        <span class="btn-text">Generate</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </div>
+
+                {% if config_issues %}
+                <div class="config-warning">
+                    <span class="warning-icon">⚠️</span>
+                    <div class="warning-text">
+                        {% for issue in config_issues %}
+                        <p>{{ issue }}</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Pipeline Progress Section -->
+        <section class="pipeline-section hidden" id="pipeline-section">
+            <div class="pipeline-card">
+                <h2 class="pipeline-title">Pipeline Progress</h2>
+                <div class="pipeline-stages">
+                    <div class="stage" id="stage-scrape">
+                        <div class="stage-indicator">
+                            <div class="stage-dot"></div>
+                            <div class="stage-line"></div>
+                        </div>
+                        <div class="stage-content">
+                            <div class="stage-header">
+                                <span class="stage-icon">🕷️</span>
+                                <span class="stage-name">Scraping Content</span>
+                                <span class="stage-status" id="status-scrape"></span>
+                            </div>
+                            <p class="stage-message" id="message-scrape">Waiting...</p>
+                        </div>
+                    </div>
+
+                    <div class="stage" id="stage-caption">
+                        <div class="stage-indicator">
+                            <div class="stage-dot"></div>
+                            <div class="stage-line"></div>
+                        </div>
+                        <div class="stage-content">
+                            <div class="stage-header">
+                                <span class="stage-icon">🧠</span>
+                                <span class="stage-name">Generating Caption</span>
+                                <span class="stage-status" id="status-caption"></span>
+                            </div>
+                            <p class="stage-message" id="message-caption">Waiting...</p>
+                        </div>
+                    </div>
+
+                    <div class="stage" id="stage-image_prompt">
+                        <div class="stage-indicator">
+                            <div class="stage-dot"></div>
+                            <div class="stage-line"></div>
+                        </div>
+                        <div class="stage-content">
+                            <div class="stage-header">
+                                <span class="stage-icon">🎨</span>
+                                <span class="stage-name">Crafting Image Prompt</span>
+                                <span class="stage-status" id="status-image_prompt"></span>
+                            </div>
+                            <p class="stage-message" id="message-image_prompt">Waiting...</p>
+                        </div>
+                    </div>
+
+                    <div class="stage" id="stage-image">
+                        <div class="stage-indicator">
+                            <div class="stage-dot"></div>
+                        </div>
+                        <div class="stage-content">
+                            <div class="stage-header">
+                                <span class="stage-icon">🖼️</span>
+                                <span class="stage-name">Generating Image</span>
+                                <span class="stage-status" id="status-image"></span>
+                            </div>
+                            <p class="stage-message" id="message-image">Waiting...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section hidden" id="results-section">
+            <div class="results-card">
+                <div class="results-header">
+                    <h2 class="results-title" id="results-title">Campaign Ready!</h2>
+                    <div class="results-badge" id="results-badge">SUCCESS</div>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Image Result -->
+                    <div class="result-image-container" id="result-image-container">
+                        <div class="result-image-wrapper">
+                            <img id="result-image" src="" alt="Generated marketing image" class="result-image">
+                        </div>
+                        <div class="image-meta">
+                            <span class="meta-label">Model</span>
+                            <span class="meta-value" id="image-model">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Caption & Details -->
+                    <div class="result-details">
+                        <div class="detail-card caption-card">
+                            <div class="detail-label">📝 Marketing Caption</div>
+                            <blockquote class="caption-text" id="result-caption">—</blockquote>
+                        </div>
+
+                        <div class="detail-card prompt-card">
+                            <div class="detail-label">🎨 Image Prompt</div>
+                            <p class="prompt-text" id="result-prompt">—</p>
+                        </div>
+
+                        <div class="detail-card timing-card">
+                            <div class="detail-label">⏱️ Pipeline Timings</div>
+                            <div class="timing-grid" id="timing-grid">—</div>
+                        </div>
+
+                        <!-- Error display -->
+                        <div class="detail-card error-card hidden" id="error-card">
+                            <div class="detail-label">⚠️ Warnings</div>
+                            <ul class="error-list" id="error-list"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-actions">
+                    <button class="action-btn download-btn" id="download-btn" onclick="downloadImage()">
+                        ⬇️ Download Image
+                    </button>
+                    <button class="action-btn copy-btn" onclick="copyCaption()">
+                        📋 Copy Caption
+                    </button>
+                    <button class="action-btn new-btn" onclick="resetPipeline()">
+                        🔄 New Campaign
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Built with BeautifulSoup · Groq LLM · HuggingFace · Flask</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

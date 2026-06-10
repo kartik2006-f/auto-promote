@@ -1,0 +1,9 @@
+# Auto-Marketer Pipeline Dependencies
+flask>=3.0.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+trafilatura>=1.8.0
+groq>=0.4.0
+huggingface-hub>=0.20.0
+python-dotenv>=1.0.0
+Pillow>=10.0.0
